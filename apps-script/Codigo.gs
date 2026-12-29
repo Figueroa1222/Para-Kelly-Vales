@@ -73,6 +73,9 @@ function doPost(e) {
       });
       if (otroHoy) return json_({ ok: false, error: 'uno_por_dia' });
     }
+    if (d.accion === 'quitar' && ya[d.id] && Date.now() - new Date(ya[d.id]).getTime() > 15 * 60 * 1000) {
+      return json_({ ok: false, error: 'tarde' });
+    }
     const repetido = d.accion === 'reclamar' ? ya[d.id] === cuando.toISOString() : !ya[d.id];
     if (!repetido) {
       const legible = Utilities.formatDate(cuando, ZONA, 'dd/MM/yyyy HH:mm');
