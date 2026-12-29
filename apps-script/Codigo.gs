@@ -8,8 +8,14 @@ const ZONA = 'America/Guayaquil';
 const VALES = ['cena', 'cita', 'maraton', 'cocteles', 'desayuno', 'escapada', 'atardecer',
   'recuerdo', 'primera', 'anillo', 'libre1', 'libre2'];
 
+const ID_HOJA = '1Q_UDJ5mJgPlcHh6laO2JLZOZPlb7x6abauFctJlQn30';
+
+function libro_() {
+  return SpreadsheetApp.openById(ID_HOJA);
+}
+
 function hoja_() {
-  const libro = SpreadsheetApp.getActiveSpreadsheet();
+  const libro = libro_();
   let hoja = libro.getSheetByName(HOJA);
   if (!hoja) {
     hoja = libro.insertSheet(HOJA);
@@ -66,7 +72,7 @@ function doPost(e) {
       try {
         const asunto = d.accion === 'reclamar' ? 'Kelly reclamó un vale: ' + titulo : 'Se quitó el reclamo de: ' + titulo;
         MailApp.sendEmail(Session.getEffectiveUser().getEmail(), asunto,
-          'Vale: ' + titulo + '\nAcción: ' + d.accion + '\nFecha: ' + legible + '\n\nHoja: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+          'Vale: ' + titulo + '\nAcción: ' + d.accion + '\nFecha: ' + legible + '\n\nHoja: ' + libro_().getUrl());
       } catch (err) {
         // El reclamo ya quedó guardado; si falla el correo no se pierde nada.
       }
