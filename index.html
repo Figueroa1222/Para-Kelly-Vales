@@ -346,16 +346,16 @@ const SECRETO = (() => {
 const VALES = [
   { id: "cena",      t: "Una cena hecha con amor",      d: "Menú casero a elección (y sin lavar platos).", alt: "Cena con velas y pétalos de rosa" },
   { id: "cita",      t: "Una cita sorpresa",            d: "Día, hora y plan secretos.",                    alt: "Ella con un ramo de flores y un helado" },
-  { id: "maraton",   t: "Un maratón de pelis/series",   d: "Incluye manta, snacks y cero interrupciones.",  alt: "Selfie de los dos con luz morada" },
-  { id: "cocteles",  t: "Unos cócteles",                d: "Tú eliges el lugar, yo invito la ronda.",       alt: "Los dos en la playa con unas bebidas" },
+  { id: "maraton",   t: "Un maratón de pelis/series",   d: "Incluye manta, snacks y cero interrupciones.",  alt: "Selfie de los dos con luz azul" },
+  { id: "cocteles",  t: "Unos cócteles",                d: "Tú eliges el lugar, yo invito la ronda.",       alt: "Ella tomando dos cócteles a la vez" },
   { id: "desayuno",  t: "Un desayuno especial",         d: "En la cama o donde quieras, pero bonito.",      alt: "Los dos desayunando juntos" },
-  { id: "escapada",  t: "Una escapada sorpresa",        d: "Destino secreto: solo haz la maleta.",          alt: "Ella mirando una pared llena de cuadros" },
-  { id: "atardecer", t: "Un atardecer juntos",          d: "Sin prisa, viendo caer el sol.",                alt: "Ella caminando junto a unos cuadros" },
+  { id: "escapada",  t: "Una escapada sorpresa",        d: "Destino secreto: solo haz la maleta.",          alt: "Ella frente a un ventanal con vista al bosque" },
+  { id: "atardecer", t: "Un atardecer juntos",          d: "Sin prisa, viendo caer el sol.",                alt: "Los dos en la playa con unas bebidas" },
   { id: "recuerdo",  t: "Un recuerdo juntos",           d: "Foto impresa o algo simbólico.",                alt: "Un beso en la mejilla" },
-  { id: "primera",   t: "Repetir nuestra primera cita", d: "Mismo plan, nuevas emociones.",                 alt: "Ella sonriendo con sus flores" },
+  { id: "primera",   t: "Repetir nuestra primera cita", d: "Mismo plan, nuevas emociones.",                 alt: "Ella de noche en un parque lleno de luces" },
   { id: "anillo", secreto: true, t: "Tu anillo de promesa", d: "Vamos juntos a buscarlo, hasta encontrar el indicado.",          alt: "Ella en la mesa de la cena con velas" },
-  { id: "libre1", libre: true,    t: "Lo que tú quieras",            d: "Vale abierto: pide lo que se te antoje.",       alt: "Corazones sobre fondo rosa", img: COMODIN },
-  { id: "libre2", libre: true,    t: "Lo que tú quieras (otra vez)", d: "Otro comodín: tú mandas, yo cumplo.",          alt: "Corazones sobre fondo rosa", img: COMODIN }
+  { id: "libre1", libre: true,    t: "Lo que tú quieras",            d: "Vale abierto: pide lo que se te antoje.",       alt: "Ella feliz con los brazos arriba junto a un corazón de luces" },
+  { id: "libre2", libre: true,    t: "Lo que tú quieras (otra vez)", d: "Otro comodín: tú mandas, yo cumplo.",          alt: "Selfie de los dos en el carro" }
 ];
 const CLAVE = "vales-amor-reclamados-v1";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
@@ -383,6 +383,7 @@ async function enviar() {
       /* Cuerpo como texto: así el navegador no hace una consulta previa que Apps Script no responde */
       const r = await fetch(API, { method: "POST", body: JSON.stringify(cola[0]), keepalive: true });
       const j = await r.json();
+      if (!j.ok && j.error === "uno_por_dia") { cola.shift(); guardarCola(); sincronizar(); continue; }
       if (!j.ok) throw new Error("rechazado");
       cola.shift();
       guardarCola();
@@ -421,12 +422,14 @@ addEventListener("online", enviar);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { enviar(); sincronizar(); } });
 setInterval(enviar, 30000);
 
-const CLAVE_DESC = "vales-amor-descubiertos-v2";
+const CLAVE_DESC = "vales-amor-descubiertos-v3";
 let descubiertos = {};
 try { descubiertos = JSON.parse(localStorage.getItem(CLAVE_DESC)) || {}; } catch (e) { descubiertos = {}; }
 function guardarDesc() { try { localStorage.setItem(CLAVE_DESC, JSON.stringify(descubiertos)); } catch (e) { /* solo en esta visita */ } }
 const revelado = v => !v.secreto || !!descubiertos[v.id] || !!reclamados[v.id];
 
+const diaEcuador = iso => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Guayaquil" });
+const yaReclamoHoy = () => { const hoy = diaEcuador(new Date().toISOString()); return Object.values(reclamados).some(c => diaEcuador(c) === hoy); };
 const fecha = iso => new Date(iso).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
 const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 
@@ -439,7 +442,7 @@ VALES.forEach((v, i) => {
   b.style.setProperty("--i", i);
   const foto = el("span", "foto");
   const img = new Image(600, 800);
-  const src = v.img || "img/v" + String(i + 1).padStart(2, "0") + ".jpg";
+  const src = v.img || "img/v" + String(i + 1).padStart(2, "0") + ".jpg?v=2";
   img.alt = v.alt;
   if (i > 3) img.loading = "lazy";
   foto.append(img);
@@ -497,12 +500,14 @@ function estadoDialogo() {
   const cuando = reclamados[v.id];
   const oculto = !revelado(v);
   dDescubrir.hidden = !oculto;
-  dReclamar.hidden = oculto || !!cuando;
+  const tope = !cuando && !oculto && yaReclamoHoy();
+  dReclamar.hidden = oculto || !!cuando || tope;
   dQuitar.hidden = !cuando;
-  dCaja.hidden = !(v.libre && !oculto && !cuando);
+  dCaja.hidden = !(v.libre && !oculto && !cuando && !tope);
   dEstado.replaceChildren();
   if (cuando) dEstado.append(el("strong", "", "Reclamado el " + fecha(cuando) + "."), " Enséñame esta pantalla y es todo tuyo.");
   if (cuando && pedidos[v.id]) dEstado.append(el("span", "pedido-hecho", "Pediste: " + pedidos[v.id]));
+  else if (tope) dEstado.append(el("strong", "", "Hoy ya reclamaste un vale."), " Vuelve mañana por este: es uno por día.");
   else dEstado.textContent = oculto ? "Ábrelo cuando estés lista." : "Al reclamarlo queda sellado con la fecha de hoy.";
 }
 function llenar() {
@@ -550,6 +555,7 @@ function abrir(i) {
 }
 dReclamar.addEventListener("click", () => {
   const v = VALES[actual];
+  if (reclamados[v.id] || yaReclamoHoy()) { estadoDialogo(); return; }
   let pedido = "";
   if (v.libre) {
     pedido = dPedido.value.trim();

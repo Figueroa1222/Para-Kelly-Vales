@@ -66,6 +66,13 @@ function doPost(e) {
     if (isNaN(cuando.getTime())) return json_({ ok: false, error: 'fecha no válida' });
 
     const ya = estado_().reclamados;
+    if (d.accion === 'reclamar' && !ya[d.id]) {
+      const dia = Utilities.formatDate(cuando, ZONA, 'yyyy-MM-dd');
+      const otroHoy = Object.keys(ya).some(function (k) {
+        return Utilities.formatDate(new Date(ya[k]), ZONA, 'yyyy-MM-dd') === dia;
+      });
+      if (otroHoy) return json_({ ok: false, error: 'uno_por_dia' });
+    }
     const repetido = d.accion === 'reclamar' ? ya[d.id] === cuando.toISOString() : !ya[d.id];
     if (!repetido) {
       const legible = Utilities.formatDate(cuando, ZONA, 'dd/MM/yyyy HH:mm');
