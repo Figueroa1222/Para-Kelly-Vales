@@ -22,6 +22,7 @@ function hoja_() {
     hoja.appendRow(['Recibido', 'Acción', 'Vale', 'Título', 'Fecha del reclamo', 'Fecha (ISO)', 'Dispositivo']);
     hoja.setFrozenRows(1);
   }
+  if (hoja.getRange(1, 8).getValue() === '') hoja.getRange(1, 8).setValue('Pedido');
   return hoja;
 }
 
@@ -38,18 +39,19 @@ function texto_(valor, max) {
 /** Estado actual: la última acción de cada vale decide si está reclamado. */
 function estado_() {
   const filas = hoja_().getDataRange().getValues().slice(1);
-  const reclamados = {};
+  const reclamados = {}, pedidos = {};
   filas.forEach(function (f) {
     const accion = f[1], id = f[2], iso = f[5];
     if (VALES.indexOf(id) < 0) return;
-    if (accion === 'reclamar') reclamados[id] = String(iso);
-    else if (accion === 'quitar') delete reclamados[id];
+    if (accion === 'reclamar') { reclamados[id] = String(iso); pedidos[id] = String(f[7] == null ? '' : f[7]); }
+    else if (accion === 'quitar') { delete reclamados[id]; delete pedidos[id]; }
   });
-  return reclamados;
+  return { reclamados: reclamados, pedidos: pedidos };
 }
 
 function doGet() {
-  return json_({ ok: true, reclamados: estado_() });
+  const e_ = estado_();
+  return json_({ ok: true, reclamados: e_.reclamados, pedidos: e_.pedidos });
 }
 
 function doPost(e) {
@@ -63,21 +65,23 @@ function doPost(e) {
     const cuando = new Date(d.fecha);
     if (isNaN(cuando.getTime())) return json_({ ok: false, error: 'fecha no válida' });
 
-    const ya = estado_();
+    const ya = estado_().reclamados;
     const repetido = d.accion === 'reclamar' ? ya[d.id] === cuando.toISOString() : !ya[d.id];
     if (!repetido) {
       const legible = Utilities.formatDate(cuando, ZONA, 'dd/MM/yyyy HH:mm');
       const titulo = texto_(d.titulo, 80);
-      hoja_().appendRow([new Date(), d.accion, d.id, titulo, legible, cuando.toISOString(), texto_(d.dispositivo, 200)]);
+      const pedido = d.accion === 'reclamar' ? texto_(d.pedido, 300) : '';
+      hoja_().appendRow([Utilities.formatDate(new Date(), ZONA, 'dd/MM/yyyy HH:mm:ss'), d.accion, d.id, titulo, legible, cuando.toISOString(), texto_(d.dispositivo, 200), pedido]);
       try {
         const asunto = d.accion === 'reclamar' ? 'Kelly reclamó un vale: ' + titulo : 'Se quitó el reclamo de: ' + titulo;
         MailApp.sendEmail(Session.getEffectiveUser().getEmail(), asunto,
-          'Vale: ' + titulo + '\nAcción: ' + d.accion + '\nFecha: ' + legible + '\n\nHoja: ' + libro_().getUrl());
+          'Vale: ' + titulo + '\nAcción: ' + d.accion + '\nFecha: ' + legible + (pedido ? '\nPidió: ' + pedido : '') + '\n\nHoja: ' + libro_().getUrl());
       } catch (err) {
         // El reclamo ya quedó guardado; si falla el correo no se pierde nada.
       }
     }
-    return json_({ ok: true, reclamados: estado_() });
+    const fin = estado_();
+    return json_({ ok: true, reclamados: fin.reclamados, pedidos: fin.pedidos });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {

@@ -215,6 +215,15 @@ dialog h2 { font-size: clamp(1.75rem, 7vw, 2.25rem); }
 #d-detalle { margin: 0; font-weight: 600; }
 #d-estado { margin: .25rem 0 0; min-height: 3em; font-size: .9375rem; max-width: 20rem; }
 #d-estado strong { color: var(--vino); }
+#d-estado .pedido-hecho { display: block; margin-top: .35rem; font-style: italic; overflow-wrap: anywhere; }
+.pedido { display: grid; gap: .35rem; width: 100%; text-align: left; position: relative; }
+.pedido label { font-weight: 700; color: var(--vino); font-size: .9375rem; }
+.pedido textarea {
+  width: 100%; font: inherit; color: var(--tinta); background: #fff; resize: vertical; min-height: 5rem;
+  padding: .6rem .75rem; border: 1.5px solid var(--linea); border-radius: 10px;
+}
+.pedido textarea:focus-visible { outline: 3px solid var(--rosa); outline-offset: 1px; border-color: var(--vino); }
+.pedido .error { margin: 0; font-size: .875rem; font-weight: 700; color: #a3122a; }
 .botones { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin: .25rem 0 0; position: relative; }
 button.btn {
   font: inherit; font-weight: 700; cursor: pointer; border-radius: 99rem; padding: .7rem 1.3rem;
@@ -305,6 +314,11 @@ footer p { margin: 0; }
     <h2 id="d-titulo"></h2>
     <p id="d-detalle"></p>
     <p id="d-estado" aria-live="polite"></p>
+    <div class="pedido" id="d-pedido-caja" hidden>
+      <label for="d-pedido">¿Qué quieres pedir?</label>
+      <textarea id="d-pedido" rows="3" maxlength="300" placeholder="Escribe aquí lo que se te antoje" aria-describedby="d-pedido-error"></textarea>
+      <p class="error" id="d-pedido-error" hidden>Escribe qué quieres antes de reclamarlo.</p>
+    </div>
     <form method="dialog" class="botones">
       <button type="button" class="btn principal" id="d-descubrir" hidden>Abrir el vale secreto</button>
       <button type="button" class="btn principal" id="d-reclamar" autofocus>Reclamar este vale</button>
@@ -340,13 +354,17 @@ const VALES = [
   { id: "recuerdo",  t: "Un recuerdo juntos",           d: "Foto impresa o algo simbólico.",                alt: "Un beso en la mejilla" },
   { id: "primera",   t: "Repetir nuestra primera cita", d: "Mismo plan, nuevas emociones.",                 alt: "Ella sonriendo con sus flores" },
   { id: "anillo", secreto: true, t: "Tu anillo de promesa", d: "Vamos juntos a buscarlo, hasta encontrar el indicado.",          alt: "Ella en la mesa de la cena con velas" },
-  { id: "libre1",    t: "Lo que tú quieras",            d: "Vale abierto: pide lo que se te antoje.",       alt: "Corazones sobre fondo rosa", img: COMODIN },
-  { id: "libre2",    t: "Lo que tú quieras (otra vez)", d: "Otro comodín: tú mandas, yo cumplo.",          alt: "Corazones sobre fondo rosa", img: COMODIN }
+  { id: "libre1", libre: true,    t: "Lo que tú quieras",            d: "Vale abierto: pide lo que se te antoje.",       alt: "Corazones sobre fondo rosa", img: COMODIN },
+  { id: "libre2", libre: true,    t: "Lo que tú quieras (otra vez)", d: "Otro comodín: tú mandas, yo cumplo.",          alt: "Corazones sobre fondo rosa", img: COMODIN }
 ];
 const CLAVE = "vales-amor-reclamados-v1";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
 
 let reclamados = {};
+const CLAVE_PEDIDOS = "vales-amor-pedidos-v1";
+let pedidos = {};
+try { pedidos = JSON.parse(localStorage.getItem(CLAVE_PEDIDOS)) || {}; } catch (e) { pedidos = {}; }
+function guardarPedidos() { try { localStorage.setItem(CLAVE_PEDIDOS, JSON.stringify(pedidos)); } catch (e) { /* solo en esta visita */ } }
 try { reclamados = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { reclamados = {}; }
 function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(reclamados)); } catch (e) { /* sin almacenamiento: vale solo en esta visita */ } }
 
@@ -372,8 +390,8 @@ async function enviar() {
   } catch (e) { /* sin conexión: queda en la cola y se reintenta */ }
   enviando = false;
 }
-function avisar(accion, v, cuando) {
-  cola.push({ accion, id: v.id, titulo: v.t, fecha: cuando, dispositivo: navigator.userAgent.slice(0, 200) });
+function avisar(accion, v, cuando, pedido) {
+  cola.push({ accion, id: v.id, titulo: v.t, fecha: cuando, pedido: pedido || "", dispositivo: navigator.userAgent.slice(0, 200) });
   guardarCola();
   enviar();
 }
@@ -388,6 +406,12 @@ async function sincronizar() {
     /* Lo que aún no llegó a la hoja manda sobre lo que la hoja dice */
     for (const p of cola) { if (p.accion === "reclamar") nuevo[p.id] = p.fecha; else delete nuevo[p.id]; }
     reclamados = nuevo;
+    const np = {};
+    const delServidor = j.pedidos || {};
+    for (const v of VALES) if (nuevo[v.id] && typeof delServidor[v.id] === "string" && delServidor[v.id]) np[v.id] = delServidor[v.id];
+    for (const p of cola) { if (p.accion === "reclamar" && p.pedido) np[p.id] = p.pedido; else if (p.accion === "quitar") delete np[p.id]; }
+    pedidos = np;
+    guardarPedidos();
     guardar();
     pintar();
     if (dlg.open) estadoDialogo();
@@ -462,6 +486,10 @@ const dReclamar = document.getElementById("d-reclamar");
 const dQuitar = document.getElementById("d-quitar");
 const dDescubrir = document.getElementById("d-descubrir");
 const dPor = document.getElementById("d-por");
+const dCaja = document.getElementById("d-pedido-caja");
+const dPedido = document.getElementById("d-pedido");
+const dError = document.getElementById("d-pedido-error");
+dPedido.addEventListener("input", () => { dError.hidden = true; });
 let actual = 0;
 
 function estadoDialogo() {
@@ -471,8 +499,10 @@ function estadoDialogo() {
   dDescubrir.hidden = !oculto;
   dReclamar.hidden = oculto || !!cuando;
   dQuitar.hidden = !cuando;
+  dCaja.hidden = !(v.libre && !oculto && !cuando);
   dEstado.replaceChildren();
   if (cuando) dEstado.append(el("strong", "", "Reclamado el " + fecha(cuando) + "."), " Enséñame esta pantalla y es todo tuyo.");
+  if (cuando && pedidos[v.id]) dEstado.append(el("span", "pedido-hecho", "Pediste: " + pedidos[v.id]));
   else dEstado.textContent = oculto ? "Ábrelo cuando estés lista." : "Al reclamarlo queda sellado con la fecha de hoy.";
 }
 function llenar() {
@@ -511,6 +541,8 @@ dDescubrir.addEventListener("click", () => {
 function abrir(i) {
   actual = i;
   const v = VALES[i];
+  dPedido.value = "";
+  dError.hidden = true;
   llenar();
   if (v.secreto) new Image().src = tarjetas[v.id].src;
   estadoDialogo();
@@ -518,9 +550,16 @@ function abrir(i) {
 }
 dReclamar.addEventListener("click", () => {
   const v = VALES[actual];
+  let pedido = "";
+  if (v.libre) {
+    pedido = dPedido.value.trim();
+    if (!pedido) { dError.hidden = false; dPedido.focus(); return; }
+    pedidos[v.id] = pedido;
+    guardarPedidos();
+  }
   reclamados[v.id] = new Date().toISOString();
   guardar();
-  avisar("reclamar", v, reclamados[v.id]);
+  avisar("reclamar", v, reclamados[v.id], pedido);
   pintar();
   estadoDialogo();
   const b = tarjetas[v.id].b;
@@ -530,6 +569,8 @@ dReclamar.addEventListener("click", () => {
 });
 dQuitar.addEventListener("click", () => {
   delete reclamados[VALES[actual].id];
+  delete pedidos[VALES[actual].id];
+  guardarPedidos();
   guardar();
   avisar("quitar", VALES[actual], new Date().toISOString());
   pintar();
