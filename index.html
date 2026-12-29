@@ -351,7 +351,7 @@ try { reclamados = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { 
 function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(reclamados)); } catch (e) { /* sin almacenamiento: vale solo en esta visita */ } }
 
 /* Guardado en la hoja de Google: dirección del Apps Script (vacía = solo en este dispositivo) */
-const API = "";
+const API = "https://script.google.com/macros/s/AKfycbxSJGRRHcP9e7dPfb2RPH3hXUVQmLlVWhHm2vSFDeW8LdSkuxStvE5yg7uJbXAiPZ8m/exec";
 const CLAVE_COLA = "vales-amor-pendientes-v1";
 let cola = [];
 try { cola = JSON.parse(localStorage.getItem(CLAVE_COLA)) || []; } catch (e) { cola = []; }

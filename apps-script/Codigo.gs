@@ -8,7 +8,7 @@ const ZONA = 'America/Guayaquil';
 const VALES = ['cena', 'cita', 'maraton', 'cocteles', 'desayuno', 'escapada', 'atardecer',
   'recuerdo', 'primera', 'anillo', 'libre1', 'libre2'];
 
-const ID_HOJA = '1Q_UDJ5mJgPlcHh6laO2JLZOZPlb7x6abauFctJlQn30';
+const ID_HOJA = '1SlC8AB-41zKhrTGLcdn_8keKMumQsNEgOWm-ZVwqRQ8';
 
 function libro_() {
   return SpreadsheetApp.openById(ID_HOJA);
