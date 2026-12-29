@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vales de amor</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Página con doce vales de amor, dos de ellos abiertos (vale por lo que quieras), con términos y condiciones, ilustrados con fotos, en forma de boletos con borde punteado. Se toca un vale para abrirlo y reclamarlo; el vale queda sellado como reclamado con la fecha y un contador muestra cuántos se han usado. Cuponera romántica, cupones de regalo para pareja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: boletos de papel sobre fondo rosa empolvado, en una rejilla de dos columnas
+   como la hoja impresa; el único gesto fuerte es el sello "Reclamado" con su lluvia de corazones. */
+:root {
+  color-scheme: light;
+  --papel: #fdf6f3;
+  --fondo: #f3d9d6;
+  --vino: #6b1420;
+  --rosa: #c2475a;
+  --tinta: #4f3a3f;
+  --linea: #d98a94;
+  --display: "Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif;
+  --texto: "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--fondo); }
+body {
+  margin: 0;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, #fbe9e4 0%, transparent 60%),
+    var(--fondo);
+  color: var(--tinta);
+  font-family: var(--texto);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+main {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 4rem;
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+/* Cabecera */
+header { display: grid; gap: .75rem; max-width: 40rem; }
+.sobre {
+  font-size: .8rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--rosa); margin: 0;
+}
+h1 {
+  font-family: var(--display); font-weight: 500; font-style: italic;
+  font-size: clamp(2.75rem, 10vw, 5rem); line-height: .95; letter-spacing: -.01em;
+  color: var(--vino); margin: 0; text-wrap: balance;
+}
+header p.intro { margin: 0; font-size: 1.0625rem; max-width: 34rem; }
+.contador {
+  display: inline-flex; align-items: center; gap: .6rem; justify-self: start;
+  margin: .25rem 0 0; padding: .45rem .9rem; border-radius: 99rem;
+  background: var(--papel); border: 1px dashed var(--linea);
+  font-weight: 600; color: var(--vino); font-variant-numeric: tabular-nums;
+}
+.contador svg { width: 1rem; height: 1rem; fill: var(--rosa); }
+
+.cancion { margin: 0; font-size: .9375rem; font-weight: 600; color: var(--vino); }
+.cancion em { font-family: var(--display); font-size: 1.15em; }
+/* Botón de música, siempre a mano */
+.musica {
+  position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: 1rem; z-index: 5;
+  display: inline-flex; align-items: center; gap: .5rem;
+  font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer;
+  padding: .6rem 1rem; border-radius: 99rem; border: 0;
+  background: var(--vino); color: var(--papel);
+  box-shadow: 0 10px 24px -10px rgb(60 10 18 / .7);
+}
+.musica:focus-visible { outline: 3px solid var(--rosa); outline-offset: 3px; }
+@media (hover: hover) { .musica:hover { background: var(--rosa); } }
+.musica .barras { display: inline-flex; align-items: flex-end; gap: 2px; height: .9rem; }
+.musica .barras i { width: 3px; height: 35%; background: currentColor; border-radius: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .musica.sonando .barras i { animation: barra .9s ease-in-out infinite alternate; }
+  .musica.sonando .barras i:nth-child(2) { animation-delay: -.3s; }
+  .musica.sonando .barras i:nth-child(3) { animation-delay: -.6s; }
+}
+.musica.sonando .barras i { height: 80%; }
+@keyframes barra { from { height: 25%; } to { height: 100%; } }
+
+/* Portada: solo aparece si el navegador no deja sonar la música sin un toque */
+.entrada {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 1.5rem;
+  background: radial-gradient(40rem 30rem at 50% 35%, #8a1f2e 0%, #3f0a13 100%);
+  color: var(--papel); text-align: center;
+  transition: opacity .6s ease, visibility .6s;
+}
+.entrada.fuera { opacity: 0; visibility: hidden; }
+.entrada > div { display: grid; gap: 1rem; justify-items: center; max-width: 22rem; }
+.entrada svg { width: 4.5rem; height: 4.5rem; fill: var(--rosa); }
+@media (prefers-reduced-motion: no-preference) {
+  .entrada svg { animation: latir 1.4s ease-in-out infinite; }
+}
+@keyframes latir { 0%, 100% { scale: 1; } 15% { scale: 1.14; } 30% { scale: 1; } 45% { scale: 1.1; } }
+.entrada h2 {
+  margin: 0; font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: clamp(2.5rem, 11vw, 3.75rem); line-height: 1; color: var(--papel);
+}
+.entrada p { margin: 0; color: #f6dcda; }
+.entrada button {
+  font: inherit; font-weight: 700; font-size: 1.0625rem; cursor: pointer;
+  padding: .85rem 1.75rem; border-radius: 99rem; border: 0;
+  background: var(--papel); color: var(--vino);
+}
+.entrada button:focus-visible { outline: 3px solid #f2b8c0; outline-offset: 3px; }
+
+/* Rejilla de vales */
+.vales {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+}
+.vale {
+  position: relative; display: grid; grid-template-columns: 38% 1fr; width: 100%;
+  padding: 0; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--papel); border-radius: 14px;
+  box-shadow: 0 1px 0 #fff inset, 0 10px 24px -14px rgb(107 20 32 / .45);
+  transition: box-shadow .25s ease, translate .25s ease, rotate .25s ease;
+}
+.vale::before { /* borde punteado de recorte */
+  content: ""; position: absolute; inset: 7px; border: 1.5px dashed var(--linea);
+  border-radius: 9px; pointer-events: none;
+}
+.vale:focus-visible { outline: 3px solid var(--vino); outline-offset: 3px; }
+@media (hover: hover) {
+  .vale:hover { box-shadow: 0 1px 0 #fff inset, 0 18px 30px -14px rgb(107 20 32 / .55); }
+  @media (prefers-reduced-motion: no-preference) {
+    .vale:hover { translate: 0 -4px; rotate: -.6deg; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vale { animation: llegar .6s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i) * 60ms); }
+}
+@keyframes llegar { from { opacity: 0; translate: 0 18px; } }
+
+.vale .foto { padding: 15px 0 15px 15px; }
+.vale img {
+  display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover;
+  border-radius: 7px; background: var(--fondo);
+}
+.vale .cuerpo {
+  display: grid; align-content: center; justify-items: center; gap: .35rem;
+  padding: 1.25rem 1.25rem 1.25rem 1rem; text-align: center; min-width: 0;
+}
+.por {
+  margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--rosa);
+}
+.vale h2, dialog h2 {
+  margin: 0; font-family: var(--display); font-weight: 500; color: var(--vino);
+  line-height: 1.08; text-wrap: balance;
+}
+.vale h2 { font-size: clamp(1.35rem, 4.6vw, 1.7rem); }
+.detalle { margin: 0; font-size: .875rem; font-weight: 600; }
+.accion {
+  margin-top: .4rem; font-size: .8rem; font-weight: 700; color: var(--rosa);
+  border-bottom: 1.5px solid currentColor; padding-bottom: 1px;
+}
+
+/* Vale secreto, antes de abrirlo */
+.vale.secreto { background: var(--vino); }
+.vale.secreto h2 { color: var(--papel); font-style: italic; }
+.vale.secreto .detalle { color: #f6dcda; }
+.vale.secreto .por, .vale.secreto .accion { color: #f2b8c0; }
+@media (prefers-reduced-motion: no-preference) {
+  .vale.secreto {
+    animation: llegar .6s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 60ms) backwards,
+               brillo 2.8s ease-in-out 1.2s infinite;
+  }
+}
+@keyframes brillo {
+  50% { box-shadow: 0 0 0 4px rgb(194 71 90 / .35), 0 16px 36px -10px rgb(107 20 32 / .85); }
+}
+
+/* Sello */
+.sello {
+  display: none; position: absolute; right: 14px; bottom: 16px; rotate: -9deg;
+  padding: .2rem .6rem; border: 2px solid var(--vino); border-radius: 6px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--vino); background: rgb(253 246 243 / .88); text-align: center; line-height: 1.3;
+}
+.sello small { display: block; font-size: .62rem; letter-spacing: .04em; text-transform: none; font-weight: 600; }
+.reclamado .sello { display: block; }
+.reclamado .accion { visibility: hidden; }
+.reclamado img { filter: saturate(.55); }
+@media (prefers-reduced-motion: no-preference) {
+  .sellando .sello { animation: sellar .5s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+}
+@keyframes sellar { from { opacity: 0; scale: 2.4; rotate: 8deg; } }
+
+/* Diálogo */
+dialog {
+  width: min(26rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);
+  padding: 0; border: 0; border-radius: 18px; background: var(--papel); color: var(--tinta);
+  box-shadow: 0 30px 60px -20px rgb(60 10 18 / .6);
+  opacity: 1; transition: opacity .25s ease-out, display .25s, overlay .25s;
+  transition-behavior: allow-discrete;
+}
+dialog:not([open]) { opacity: 0; }
+@starting-style { dialog[open] { opacity: 0; } }
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(74 14 24 / .55); overflow: hidden; overscroll-behavior: contain; }
+.hoja { position: relative; display: grid; gap: .6rem; padding: 1.25rem 1.25rem 1.5rem; text-align: center; justify-items: center; }
+.hoja::before { content: ""; position: absolute; inset: 8px; border: 1.5px dashed var(--linea); border-radius: 12px; pointer-events: none; }
+.hoja img { width: min(100%, 15rem); height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; margin-top: .5rem; }
+dialog h2 { font-size: clamp(1.75rem, 7vw, 2.25rem); }
+#d-detalle { margin: 0; font-weight: 600; }
+#d-estado { margin: .25rem 0 0; min-height: 3em; font-size: .9375rem; max-width: 20rem; }
+#d-estado strong { color: var(--vino); }
+.botones { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin: .25rem 0 0; position: relative; }
+button.btn {
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 99rem; padding: .7rem 1.3rem;
+  border: 1.5px solid var(--vino); background: transparent; color: var(--vino);
+  transition: background-color .2s, color .2s;
+}
+button.btn.principal { background: var(--vino); color: var(--papel); }
+button.btn:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+@media (hover: hover) {
+  button.btn:hover { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+}
+button.enlace {
+  font: inherit; font-size: .8125rem; background: none; border: 0; padding: .25rem; cursor: pointer;
+  color: var(--tinta); text-decoration: underline; position: relative;
+}
+button.enlace:focus-visible { outline: 2px solid var(--vino); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Corazones al reclamar */
+.lluvia { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.lluvia svg { position: absolute; left: 0; top: 0; fill: var(--rosa); }
+
+footer { font-size: .875rem; max-width: 34rem; display: grid; gap: 1rem; }
+footer p { margin: 0; }
+.terminos {
+  position: relative; padding: 1.25rem 1.5rem; background: var(--papel); border-radius: 14px;
+  border: 1.5px dashed var(--linea);
+}
+.terminos h2 {
+  margin: 0 0 .5rem; font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 1.5rem; line-height: 1.1; color: var(--vino);
+}
+.terminos ol { margin: 0; padding-left: 1.25rem; display: grid; gap: .3rem; }
+.terminos li::marker { color: var(--rosa); font-weight: 700; }
+.terminos strong { color: var(--vino); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="sobre">Válidos siempre · sin fecha de caducidad</p>
+    <h1>Vales de amor</h1>
+    <p class="intro">Doce vales para ti: dos comodines para lo que tú quieras y uno secreto por descubrir. Toca el que quieras usar y reclámalo: yo me encargo de cumplirlo.</p>
+    <p class="cancion">Suena de fondo: <em>Enchanted</em></p>
+    <p class="contador" aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.300 2 4.500 5.700 4.500c2.200 0 3.600 1.200 4.300 2.300l2 2.700 2-2.700c.700-1.100 2.100-2.300 4.300-2.300 3.700 0 5.400 3.800 3.700 7.200C19.500 16.400 12 21 12 21z"/></svg>
+      <span id="cuenta">0 de 12 reclamados</span>
+    </p>
+  </header>
+
+  <ul class="vales" id="vales"></ul>
+
+  <footer>
+    <section class="terminos" aria-labelledby="t-titulo">
+      <h2 id="t-titulo">Términos y condiciones</h2>
+      <ol>
+        <li><strong>Un vale por día.</strong> Se puede reclamar máximo uno cada día.</li>
+        <li>Los vales «Lo que tú quieras» son abiertos: tú decides qué pides y yo lo cumplo (dentro de lo posible).</li>
+        <li>Cada vale se usa una sola vez.</li>
+        <li>Son personales e intransferibles: solo valen para ti.</li>
+        <li>No tienen fecha de caducidad.</li>
+        <li>Se pagan con besos; no se aceptan devoluciones.</li>
+      </ol>
+    </section>
+    <p id="aviso-guardado">Cada vale que reclamas queda guardado con su fecha. Para cobrarlo, enséñame la pantalla del vale.</p>
+  </footer>
+</main>
+
+<audio id="audio" src="audio/enchanted.mp3" loop preload="auto"></audio>
+<button type="button" class="musica" id="b-musica">
+  <span class="barras" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span id="t-musica">Poner música</span>
+</button>
+
+<div class="entrada fuera" id="entrada" hidden>
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.3 2 4.5 5.7 4.5c2.2 0 3.6 1.2 4.3 2.3l2 2.7 2-2.7c.7-1.1 2.1-2.3 4.3-2.3 3.7 0 5.4 3.8 3.700 7.200C19.500 16.400 12 21 12 21z"/></svg>
+    <h2>Para Kelly</h2>
+    <p>Tengo algo para ti. Sube el volumen.</p>
+    <button type="button" id="b-entrar">Abrir mis vales</button>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="d-titulo" closedby="any">
+  <div class="hoja">
+    <img id="d-foto" src="img/v01.jpg" alt="" width="600" height="800">
+    <p class="por" id="d-por">Vale por</p>
+    <h2 id="d-titulo"></h2>
+    <p id="d-detalle"></p>
+    <p id="d-estado" aria-live="polite"></p>
+    <form method="dialog" class="botones">
+      <button type="button" class="btn principal" id="d-descubrir" hidden>Abrir el vale secreto</button>
+      <button type="button" class="btn principal" id="d-reclamar" autofocus>Reclamar este vale</button>
+      <button class="btn" value="cerrar">Cerrar</button>
+    </form>
+    <button type="button" class="enlace" id="d-quitar" hidden>Lo marqué sin querer, quitar reclamo</button>
+  </div>
+  <div class="lluvia" id="lluvia" aria-hidden="true"></div>
+</dialog>
+
+<script>
+const COMODIN = (() => {
+  const c = "M12 21s-7.5-4.6-10-9.3C.3 8.3 2 4.5 5.7 4.5c2.2 0 3.6 1.2 4.3 2.3l2 2.7 2-2.7c.7-1.1 2.1-2.3 4.3-2.3 3.7 0 5.4 3.8 3.7 7.2C19.5 16.4 12 21 12 21z";
+  const h = (x, y, s, f, r) => `<path d="${c}" fill="${f}" transform="translate(${x} ${y}) rotate(${r} ${12 * s} ${12 * s}) scale(${s})"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d3d2"/><stop offset="1" stop-color="#e58a98"/></linearGradient></defs><rect width="600" height="800" fill="url(#g)"/>`
+    + h(70, 90, 4, "#fdf6f3", -14) + h(430, 130, 5.5, "#f2b8c0", 12) + h(60, 590, 6, "#f2b8c0", 10) + h(440, 610, 4, "#fdf6f3", -10)
+    + h(156, 250, 12, "#6b1420", 0) + h(192, 292, 9, "#c2475a", 0) + `</svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+})();
+const SECRETO = (() => {
+  const c = "M12 21s-7.5-4.6-10-9.3C.3 8.3 2 4.5 5.7 4.5c2.2 0 3.6 1.2 4.3 2.3l2 2.7 2-2.7c.7-1.1 2.1-2.3 4.3-2.3 3.7 0 5.4 3.8 3.7 7.2C19.5 16.4 12 21 12 21z";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><defs><radialGradient id="g" cx=".5" cy=".45" r=".8"><stop offset="0" stop-color="#8a1f2e"/><stop offset="1" stop-color="#3f0a13"/></radialGradient></defs><rect width="600" height="800" fill="url(#g)"/><rect x="28" y="28" width="544" height="744" rx="18" fill="none" stroke="#d98a94" stroke-width="3" stroke-dasharray="10 9"/><path d="${c}" fill="#c2475a" transform="translate(132 220) scale(14)"/><circle cx="300" cy="385" r="26" fill="#fdf6f3"/><path d="M286 398h28l10 62h-48z" fill="#fdf6f3"/></svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+})();
+const VALES = [
+  { id: "cena",      t: "Una cena hecha con amor",      d: "Menú casero a elección (y sin lavar platos).", alt: "Cena con velas y pétalos de rosa" },
+  { id: "cita",      t: "Una cita sorpresa",            d: "Día, hora y plan secretos.",                    alt: "Ella con un ramo de flores y un helado" },
+  { id: "maraton",   t: "Un maratón de pelis/series",   d: "Incluye manta, snacks y cero interrupciones.",  alt: "Selfie de los dos con luz morada" },
+  { id: "cocteles",  t: "Unos cócteles",                d: "Tú eliges el lugar, yo invito la ronda.",       alt: "Los dos en la playa con unas bebidas" },
+  { id: "desayuno",  t: "Un desayuno especial",         d: "En la cama o donde quieras, pero bonito.",      alt: "Los dos desayunando juntos" },
+  { id: "escapada",  t: "Una escapada sorpresa",        d: "Destino secreto: solo haz la maleta.",          alt: "Ella mirando una pared llena de cuadros" },
+  { id: "atardecer", t: "Un atardecer juntos",          d: "Sin prisa, viendo caer el sol.",                alt: "Ella caminando junto a unos cuadros" },
+  { id: "recuerdo",  t: "Un recuerdo juntos",           d: "Foto impresa o algo simbólico.",                alt: "Un beso en la mejilla" },
+  { id: "primera",   t: "Repetir nuestra primera cita", d: "Mismo plan, nuevas emociones.",                 alt: "Ella sonriendo con sus flores" },
+  { id: "anillo", secreto: true, t: "Tu anillo de promesa", d: "Vamos juntos a buscarlo, hasta encontrar el indicado.",          alt: "Ella en la mesa de la cena con velas" },
+  { id: "libre1",    t: "Lo que tú quieras",            d: "Vale abierto: pide lo que se te antoje.",       alt: "Corazones sobre fondo rosa", img: COMODIN },
+  { id: "libre2",    t: "Lo que tú quieras (otra vez)", d: "Otro comodín: tú mandas, yo cumplo.",          alt: "Corazones sobre fondo rosa", img: COMODIN }
+];
+const CLAVE = "vales-amor-reclamados-v1";
+const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
+
+let reclamados = {};
+try { reclamados = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { reclamados = {}; }
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(reclamados)); } catch (e) { /* sin almacenamiento: vale solo en esta visita */ } }
+
+/* Guardado en la hoja de Google: dirección del Apps Script (vacía = solo en este dispositivo) */
+const API = "";
+const CLAVE_COLA = "vales-amor-pendientes-v1";
+let cola = [];
+try { cola = JSON.parse(localStorage.getItem(CLAVE_COLA)) || []; } catch (e) { cola = []; }
+function guardarCola() { try { localStorage.setItem(CLAVE_COLA, JSON.stringify(cola)); } catch (e) { /* se reintenta en esta visita */ } }
+let enviando = false;
+async function enviar() {
+  if (!API || enviando || !cola.length) return;
+  enviando = true;
+  try {
+    while (cola.length) {
+      /* Cuerpo como texto: así el navegador no hace una consulta previa que Apps Script no responde */
+      const r = await fetch(API, { method: "POST", body: JSON.stringify(cola[0]), keepalive: true });
+      const j = await r.json();
+      if (!j.ok) throw new Error("rechazado");
+      cola.shift();
+      guardarCola();
+    }
+  } catch (e) { /* sin conexión: queda en la cola y se reintenta */ }
+  enviando = false;
+}
+function avisar(accion, v, cuando) {
+  cola.push({ accion, id: v.id, titulo: v.t, fecha: cuando, dispositivo: navigator.userAgent.slice(0, 200) });
+  guardarCola();
+  enviar();
+}
+async function sincronizar() {
+  if (!API) return;
+  try {
+    const r = await fetch(API + "?t=" + Date.now());
+    const j = await r.json();
+    if (!j.ok || !j.reclamados) return;
+    const nuevo = {};
+    for (const v of VALES) if (typeof j.reclamados[v.id] === "string") nuevo[v.id] = j.reclamados[v.id];
+    /* Lo que aún no llegó a la hoja manda sobre lo que la hoja dice */
+    for (const p of cola) { if (p.accion === "reclamar") nuevo[p.id] = p.fecha; else delete nuevo[p.id]; }
+    reclamados = nuevo;
+    guardar();
+    pintar();
+    if (dlg.open) estadoDialogo();
+  } catch (e) { /* sin conexión: se muestra lo guardado en este dispositivo */ }
+}
+addEventListener("online", enviar);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { enviar(); sincronizar(); } });
+setInterval(enviar, 30000);
+
+const CLAVE_DESC = "vales-amor-descubiertos-v2";
+let descubiertos = {};
+try { descubiertos = JSON.parse(localStorage.getItem(CLAVE_DESC)) || {}; } catch (e) { descubiertos = {}; }
+function guardarDesc() { try { localStorage.setItem(CLAVE_DESC, JSON.stringify(descubiertos)); } catch (e) { /* solo en esta visita */ } }
+const revelado = v => !v.secreto || !!descubiertos[v.id] || !!reclamados[v.id];
+
+const fecha = iso => new Date(iso).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
+const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+
+const lista = document.getElementById("vales");
+const tarjetas = {};
+VALES.forEach((v, i) => {
+  const li = el("li");
+  const b = el("button", "vale");
+  b.type = "button";
+  b.style.setProperty("--i", i);
+  const foto = el("span", "foto");
+  const img = new Image(600, 800);
+  const src = v.img || "img/v" + String(i + 1).padStart(2, "0") + ".jpg";
+  img.alt = v.alt;
+  if (i > 3) img.loading = "lazy";
+  foto.append(img);
+  const cuerpo = el("span", "cuerpo");
+  const por = el("span", "por"), h2 = el("h2"), det = el("span", "detalle"), acc = el("span", "accion");
+  cuerpo.append(por, h2, det, acc);
+  const sello = el("span", "sello");
+  b.append(foto, cuerpo, sello);
+  b.addEventListener("click", () => abrir(i));
+  li.append(b);
+  lista.append(li);
+  tarjetas[v.id] = { b, sello, img, src, por, h2, det, acc };
+});
+
+function pintar() {
+  let n = 0;
+  VALES.forEach(v => {
+    const { b, sello } = tarjetas[v.id];
+    const cuando = reclamados[v.id];
+    b.classList.toggle("reclamado", !!cuando);
+    const t = tarjetas[v.id], oculto = !revelado(v);
+    b.classList.toggle("secreto", oculto);
+    const quiero = oculto ? SECRETO : t.src;
+    if (t.puesto !== quiero) { t.img.src = quiero; t.puesto = quiero; }
+    t.img.alt = oculto ? "Vale secreto, aún sin abrir" : v.alt;
+    t.por.textContent = oculto ? "Solo para ti" : "Vale por";
+    t.h2.textContent = oculto ? "Vale secreto" : v.t;
+    t.det.textContent = oculto ? "Ábrelo para descubrir qué es." : v.d;
+    t.acc.textContent = oculto ? "Descubrir" : "Reclamar";
+    sello.replaceChildren();
+    if (cuando) { n++; sello.append("Reclamado", el("small", "", fecha(cuando))); }
+  });
+  document.getElementById("cuenta").textContent = n + " de " + VALES.length + " reclamados";
+}
+pintar();
+
+/* Diálogo */
+const dlg = document.getElementById("dlg");
+const dFoto = document.getElementById("d-foto");
+const dTitulo = document.getElementById("d-titulo");
+const dDetalle = document.getElementById("d-detalle");
+const dEstado = document.getElementById("d-estado");
+const dReclamar = document.getElementById("d-reclamar");
+const dQuitar = document.getElementById("d-quitar");
+const dDescubrir = document.getElementById("d-descubrir");
+const dPor = document.getElementById("d-por");
+let actual = 0;
+
+function estadoDialogo() {
+  const v = VALES[actual];
+  const cuando = reclamados[v.id];
+  const oculto = !revelado(v);
+  dDescubrir.hidden = !oculto;
+  dReclamar.hidden = oculto || !!cuando;
+  dQuitar.hidden = !cuando;
+  dEstado.replaceChildren();
+  if (cuando) dEstado.append(el("strong", "", "Reclamado el " + fecha(cuando) + "."), " Enséñame esta pantalla y es todo tuyo.");
+  else dEstado.textContent = oculto ? "Ábrelo cuando estés lista." : "Al reclamarlo queda sellado con la fecha de hoy.";
+}
+function llenar() {
+  const v = VALES[actual], oculto = !revelado(v);
+  dFoto.src = oculto ? SECRETO : tarjetas[v.id].src;
+  dFoto.alt = oculto ? "Vale secreto, aún sin abrir" : v.alt;
+  dPor.textContent = oculto ? "Solo para ti" : "Vale por";
+  dTitulo.textContent = oculto ? "Vale secreto" : v.t;
+  dDetalle.textContent = oculto ? "Aquí hay algo especial guardado." : v.d;
+  estadoDialogo();
+}
+
+/* Descubrir el vale secreto: la hoja gira y aparece el vale */
+let girando = false;
+dDescubrir.addEventListener("click", () => {
+  if (girando) return;
+  const v = VALES[actual];
+  const mostrar = () => { descubiertos[v.id] = true; guardarDesc(); pintar(); llenar(); };
+  if (sinMovimiento.matches || !dlg.animate) { mostrar(); return; }
+  girando = true;
+  const P = "perspective(1100px) ";
+  const ida = dlg.animate(
+    [{ transform: P + "rotateY(0deg) scale(1)" }, { transform: P + "rotateY(90deg) scale(.92)" }],
+    { duration: 420, easing: "cubic-bezier(.5,0,.9,.4)", fill: "forwards" });
+  ida.finished.then(() => {
+    mostrar();
+    dFoto.animate([{ filter: "brightness(1.7) blur(8px)" }, { filter: "brightness(1) blur(0)" }], { duration: 1200, easing: "ease-out" });
+    const vuelta = dlg.animate(
+      [{ transform: P + "rotateY(-90deg) scale(.92)" }, { transform: P + "rotateY(0deg) scale(1)" }],
+      { duration: 750, easing: "cubic-bezier(.2,.9,.3,1.15)" });
+    ida.cancel();
+    return vuelta.finished;
+  }).then(() => { girando = false; corazones(); dReclamar.focus(); }, () => { girando = false; });
+});
+
+function abrir(i) {
+  actual = i;
+  const v = VALES[i];
+  llenar();
+  if (v.secreto) new Image().src = tarjetas[v.id].src;
+  estadoDialogo();
+  dlg.showModal();
+}
+dReclamar.addEventListener("click", () => {
+  const v = VALES[actual];
+  reclamados[v.id] = new Date().toISOString();
+  guardar();
+  avisar("reclamar", v, reclamados[v.id]);
+  pintar();
+  estadoDialogo();
+  const b = tarjetas[v.id].b;
+  b.classList.add("sellando");
+  setTimeout(() => b.classList.remove("sellando"), 900);
+  corazones();
+});
+dQuitar.addEventListener("click", () => {
+  delete reclamados[VALES[actual].id];
+  guardar();
+  avisar("quitar", VALES[actual], new Date().toISOString());
+  pintar();
+  estadoDialogo();
+});
+
+enviar();
+sincronizar();
+
+/* Música: se intenta al entrar; si el navegador la bloquea, la portada pide un toque */
+const audio = document.getElementById("audio");
+const bMusica = document.getElementById("b-musica");
+const tMusica = document.getElementById("t-musica");
+const entrada = document.getElementById("entrada");
+const principal = document.querySelector("main");
+audio.volume = .7;
+function pintarMusica() {
+  const suena = !audio.paused;
+  bMusica.classList.toggle("sonando", suena);
+  tMusica.textContent = suena ? "Pausar música" : "Poner música";
+}
+audio.addEventListener("play", pintarMusica);
+audio.addEventListener("pause", pintarMusica);
+bMusica.addEventListener("click", () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
+function cerrarEntrada() {
+  entrada.classList.add("fuera");
+  principal.inert = false; bMusica.inert = false;
+  setTimeout(() => { entrada.hidden = true; }, 700);
+}
+document.getElementById("b-entrar").addEventListener("click", () => {
+  audio.play().catch(() => {});
+  cerrarEntrada();
+});
+audio.play().catch(() => {
+  entrada.hidden = false;
+  principal.inert = true; bMusica.inert = true;
+  requestAnimationFrame(() => entrada.classList.remove("fuera"));
+  document.getElementById("b-entrar").focus();
+});
+
+/* Cierre al tocar fuera donde closedby no existe */
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  const fuera = e => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  let presion = false;
+  dlg.addEventListener("pointerdown", e => { presion = fuera(e); });
+  dlg.addEventListener("pointerup", e => { if (presion && fuera(e)) dlg.close(); });
+}
+
+/* Lluvia de corazones: una sola vez, al reclamar */
+const lluvia = document.getElementById("lluvia");
+const CORAZON = "M12 21s-7.5-4.6-10-9.3C.3 8.3 2 4.5 5.7 4.5c2.200 0 3.600 1.200 4.300 2.300l2 2.700 2-2.700c.700-1.100 2.100-2.300 4.300-2.300 3.700 0 5.400 3.800 3.700 7.200C19.500 16.400 12 21 12 21z";
+function corazones() {
+  if (sinMovimiento.matches || !lluvia.animate) return;
+  const W = innerWidth, H = innerHeight;
+  const tonos = ["#c2475a", "#6b1420", "#e58a98", "#f2b8c0"];
+  for (let k = 0; k < 28; k++) {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const tam = 14 + Math.random() * 22;
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("width", tam); s.setAttribute("height", tam);
+    s.style.fill = tonos[k % tonos.length];
+    p.setAttribute("d", CORAZON);
+    s.append(p);
+    lluvia.append(s);
+    const x0 = W / 2 + (Math.random() - .5) * 120;
+    const x1 = x0 + (Math.random() - .5) * W * .9;
+    const y1 = H * (.05 + Math.random() * .45);
+    const giro = (Math.random() - .5) * 80;
+    const anim = s.animate([
+      { transform: `translate(${x0}px, ${H + 30}px) rotate(0deg) scale(.6)`, opacity: 0 },
+      { transform: `translate(${(x0 + x1) / 2}px, ${(H + y1) / 2}px) rotate(${giro / 2}deg) scale(1)`, opacity: 1, offset: .35 },
+      { transform: `translate(${x1}px, ${y1}px) rotate(${giro}deg) scale(1.1)`, opacity: 0 }
+    ], { duration: 1500 + Math.random() * 900, delay: Math.random() * 250, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" });
+    anim.finished.then(() => s.remove(), () => s.remove());
+  }
+}
+</script>
+</body>
+</html>
