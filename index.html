@@ -121,7 +121,7 @@ header p.intro { margin: 0; font-size: 1.0625rem; max-width: 34rem; }
 .vale {
   position: relative; display: grid; grid-template-columns: 38% 1fr; width: 100%;
   padding: 0; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer;
-  background: var(--papel); border-radius: 14px;
+  background: var(--papel-v, var(--papel)); border-radius: 14px;
   box-shadow: 0 1px 0 #fff inset, 0 10px 24px -14px rgb(107 20 32 / .45);
   transition: box-shadow .25s ease, translate .25s ease, rotate .25s ease;
 }
@@ -146,8 +146,14 @@ header p.intro { margin: 0; font-size: 1.0625rem; max-width: 34rem; }
   pointer-events: none;
   background:
     radial-gradient(circle 9px at 50% 0, var(--fondo) 97%, transparent) top / 100% 50% no-repeat,
-    radial-gradient(circle 9px at 50% 100%, var(--fondo) 97%, transparent) bottom / 100% 50% no-repeat;
+    radial-gradient(circle 9px at 50% 100%, var(--fondo) 97%, transparent) bottom / 100% 50% no-repeat,
+    radial-gradient(circle at center, var(--fondo) 1.7px, transparent 2.1px) 50% 6px / 18px 11px repeat-y; /* línea de corte */
 }
+/* Un color por vale, como en los impresos */
+.vales li { container-type: inline-size; }
+.vales li:nth-child(4n + 2) .vale { --papel-v: #f8dcdf; --tono: #8f2d45; }
+.vales li:nth-child(4n + 3) .vale { --papel-v: #f7eddc; --tono: #7a3524; }
+.vales li:nth-child(4n + 4) .vale { --papel-v: #f1dfe8; --tono: #5c2748; }
 .num {
   position: absolute; top: 13px; right: 16px; font-size: .65rem; font-weight: 700;
   letter-spacing: .12em; color: var(--rosa);
@@ -183,8 +189,24 @@ header p.intro { margin: 0; font-size: 1.0625rem; max-width: 34rem; }
   margin: 0; font-family: var(--display); font-weight: 500; color: var(--vino);
   line-height: 1.08; text-wrap: balance;
 }
-.vale h2 { font-size: clamp(1.35rem, 4.6vw, 1.7rem); }
+.vale h2 { font-size: clamp(1.35rem, 4.6vw, 1.7rem); color: var(--tono, var(--vino)); }
 .detalle { margin: 0; font-size: .875rem; font-weight: 600; }
+/* Datos de la función: fila y precio siempre; sala y hora si la tarjeta es ancha */
+.datos {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .2rem .5rem; width: 100%;
+  margin-top: .3rem; padding-top: .45rem; border-top: 1px solid rgb(194 71 90 / .4);
+  font-size: .72rem; font-weight: 700; line-height: 1.25; color: var(--tono, var(--vino));
+}
+.datos small {
+  display: block; font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; color: var(--rosa);
+}
+.datos .extra { display: none; }
+@container (min-width: 30rem) {
+  .datos { grid-template-columns: repeat(4, 1fr); }
+  .datos .extra { display: block; }
+}
+.vale.secreto .datos { color: var(--papel); border-top-color: rgb(242 184 192 / .4); }
+.vale.secreto .datos small { color: #f2b8c0; }
 .accion {
   margin-top: .4rem; font-size: .8rem; font-weight: 700; color: var(--rosa);
   border-bottom: 1.5px solid currentColor; padding-bottom: 1px;
@@ -378,18 +400,18 @@ const SECRETO = (() => {
   return "data:image/svg+xml," + encodeURIComponent(svg);
 })();
 const VALES = [
-  { id: "cena",      t: "Una cena hecha con amor",      d: "Menú casero a elección (y sin lavar platos).", alt: "Cena con velas y pétalos de rosa" },
-  { id: "cita",      t: "Una cita sorpresa",            d: "Día, hora y plan secretos.",                    alt: "Ella con un ramo de flores y un helado" },
-  { id: "maraton",   t: "Un maratón de pelis/series",   d: "Incluye manta, snacks y cero interrupciones.",  alt: "Selfie de los dos con luz azul" },
-  { id: "cocteles",  t: "Unos cócteles",                d: "Tú eliges el lugar, yo invito la ronda.",       alt: "Ella tomando dos cócteles a la vez" },
-  { id: "desayuno",  t: "Un desayuno especial",         d: "En la cama o donde quieras, pero bonito.",      alt: "Los dos desayunando juntos" },
-  { id: "escapada",  t: "Una escapada sorpresa",        d: "Destino secreto: solo haz la maleta.",          alt: "Ella frente a un ventanal con vista al bosque" },
-  { id: "atardecer", t: "Un atardecer juntos",          d: "Sin prisa, viendo caer el sol.",                alt: "Los dos en la playa con unas bebidas" },
-  { id: "recuerdo",  t: "Un recuerdo juntos",           d: "Foto impresa o algo simbólico.",                alt: "Un beso en la mejilla" },
-  { id: "primera",   t: "Repetir nuestra primera cita", d: "Mismo plan, nuevas emociones.",                 alt: "Ella de noche en un parque lleno de luces" },
-  { id: "anillo", secreto: true, t: "Tu anillo de promesa", d: "Vamos juntos a buscarlo, hasta encontrar el indicado.",          alt: "Ella en la mesa de la cena con velas" },
-  { id: "libre1", libre: true,    t: "Lo que tú quieras",            d: "Vale abierto: pide lo que se te antoje.",       alt: "Ella feliz con los brazos arriba junto a un corazón de luces" },
-  { id: "libre2", libre: true,    t: "Lo que tú quieras (otra vez)", d: "Otro comodín: tú mandas, yo cumplo.",          alt: "Los dos abrazados en el parque de Chordeleg" }
+  { id: "cena",      t: "Una cena hecha con amor",      d: "Menú casero a elección (y sin lavar platos).", alt: "Cena con velas y pétalos de rosa", p: "Un beso" },
+  { id: "cita",      t: "Una cita sorpresa",            d: "Día, hora y plan secretos.",                    alt: "Ella con un ramo de flores y un helado", p: "Tu sonrisa" },
+  { id: "maraton",   t: "Un maratón de pelis/series",   d: "Incluye manta, snacks y cero interrupciones.",  alt: "Selfie de los dos con luz azul", p: "Un abrazo largo" },
+  { id: "cocteles",  t: "Unos cócteles",                d: "Tú eliges el lugar, yo invito la ronda.",       alt: "Ella tomando dos cócteles a la vez", p: "Un brindis" },
+  { id: "desayuno",  t: "Un desayuno especial",         d: "En la cama o donde quieras, pero bonito.",      alt: "Los dos desayunando juntos", p: "Un buenos días" },
+  { id: "escapada",  t: "Una escapada sorpresa",        d: "Destino secreto: solo haz la maleta.",          alt: "Ella frente a un ventanal con vista al bosque", p: "Tu mano" },
+  { id: "atardecer", t: "Un atardecer juntos",          d: "Sin prisa, viendo caer el sol.",                alt: "Los dos en la playa con unas bebidas", p: "Un te amo" },
+  { id: "recuerdo",  t: "Un recuerdo juntos",           d: "Foto impresa o algo simbólico.",                alt: "Un beso en la mejilla", p: "Una foto más" },
+  { id: "primera",   t: "Repetir nuestra primera cita", d: "Mismo plan, nuevas emociones.",                 alt: "Ella de noche en un parque lleno de luces", p: "Otro primer beso" },
+  { id: "anillo", secreto: true, t: "Tu anillo de promesa", d: "Vamos juntos a buscarlo, hasta encontrar el indicado.",          alt: "Ella en la mesa de la cena con velas", p: "Un para siempre" },
+  { id: "libre1", libre: true,    t: "Lo que tú quieras",            d: "Vale abierto: pide lo que se te antoje.",       alt: "Ella feliz con los brazos arriba junto a un corazón de luces", p: "Lo que digas" },
+  { id: "libre2", libre: true,    t: "Lo que tú quieras (otra vez)", d: "Otro comodín: tú mandas, yo cumplo.",          alt: "Los dos abrazados en el parque de Chordeleg", p: "Un beso (otra vez)" }
 ];
 const CLAVE = "vales-amor-reclamados-v1";
 const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
@@ -485,13 +507,19 @@ VALES.forEach((v, i) => {
   foto.append(img);
   const cuerpo = el("span", "cuerpo");
   const por = el("span", "por"), h2 = el("h2"), det = el("span", "detalle"), acc = el("span", "accion");
-  cuerpo.append(por, h2, det, acc);
+  const datos = el("span", "datos");
+  const celda = (rotulo, valor, extra) => { const c = el("span", extra ? "extra" : ""), val = el("span", "", valor); c.append(el("small", "", rotulo), val); datos.append(c); return val; };
+  celda("Sala", "Donde tú digas", true);
+  celda("Fila", "A mi lado");
+  celda("Hora", "Cuando quieras", true);
+  const precio = celda("Precio", "");
+  cuerpo.append(por, h2, det, datos, acc);
   const sello = el("span", "sello");
   b.append(foto, cuerpo, sello, el("span", "num", "N.º " + String(i + 1).padStart(2, "0")));
   b.addEventListener("click", () => abrir(i));
   li.append(b);
   lista.append(li);
-  tarjetas[v.id] = { b, sello, img, src, por, h2, det, acc };
+  tarjetas[v.id] = { b, sello, img, src, por, h2, det, acc, precio };
 });
 
 function pintar() {
@@ -509,6 +537,7 @@ function pintar() {
     t.h2.textContent = oculto ? "Vale secreto" : v.t;
     t.det.textContent = oculto ? "Ábrelo para descubrir qué es." : v.d;
     t.acc.textContent = oculto ? "Descubrir" : "Reclamar";
+    t.precio.textContent = oculto ? "Un secreto" : v.p;
     sello.replaceChildren();
     if (cuando) { n++; sello.append("Reclamado", el("small", "", fecha(cuando))); }
   });
